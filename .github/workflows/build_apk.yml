@@ -16,17 +16,20 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
+          flutter-version: '3.27.1'
           channel: 'stable'
-      - name: Android-Projekt sauber erzeugen
+      - name: Generate clean Android project
         run: |
           rm -rf android
           flutter create --platforms=android --org com.coniglioa.morgenquest --project-name morgenquest .
-      - name: Abhängigkeiten installieren
+      - name: Force Android SDK 35 in Gradle files
+        run: |
+          find android -name "build.gradle*" -exec sed -i 's/compileSdkVersion .*/compileSdkVersion 35/g; s/compileSdk = .*/compileSdk = 35/g; s/targetSdkVersion .*/targetSdkVersion 35/g; s/targetSdk = .*/targetSdk = 35/g' {} +
+      - name: Install dependencies
         run: flutter pub get
-      - name: Release APK bauen
+      - name: Build release APK
         run: flutter build apk --release
-      - name: APK als Artefakt hochladen
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: morgenquest-release-apk
